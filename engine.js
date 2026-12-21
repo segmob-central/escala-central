@@ -21,8 +21,11 @@ function montar(cfg){
     if(tipo==='mensal')return(d.getFullYear()-a.getFullYear())*12+d.getMonth()-a.getMonth();
     const w=Math.round((mon(d)-mon(a))/6048e5);return tipo==='semanal'?w:Math.floor(w/2)};
   const cachePos={};
+  /* Trocas pontuais de um dia: {"AAAA-MM-DD":[["OP05","OP01"]]} — as duas pessoas trocam de posição só nesse dia */
+  const TD={};Object.entries(cfg.trocasDia||{}).forEach(([k,v])=>{if(okD(k)&&Array.isArray(v))TD[k]=v.filter(x=>Array.isArray(x)&&x.length===2&&x.every(okO)).map(x=>x.map(nP))});
   const posDe=d=>{const k=iso(d);if(cachePos[k])return cachePos[k];const m={...pos0};
     if(nTrocas(d)%2===1)PARES.forEach(([a,b])=>{const t=m[a];m[a]=m[b];m[b]=t});
+    (TD[k]||[]).forEach(([a,b])=>{const pa=P.find(p=>m[p]===a),pb=P.find(p=>m[p]===b);if(pa&&pb){m[pa]=b;m[pb]=a}});
     Object.keys(m).forEach(p=>{if(!m[p])delete m[p]});return cachePos[k]=m};
   const posOp=(o,d)=>{const m=posDe(d);return P.find(p=>m[p]===o)||null};
   const ff={};Object.entries(cfg.folgaFixa||{}).forEach(([o,d])=>{const i=DIAS.indexOf(String(d).toLowerCase().slice(0,3));if(okO(o)&&i>=0)ff[nP(o)]=i});
@@ -58,7 +61,7 @@ function montar(cfg){
   for(let d=parse(inicio);d<=parse(fim);d=add(d,1)){const wd=d.getDay();if(wd===0||wd===6||FER.includes(iso(d)))continue;
     NJ.forEach(([a,b])=>{if(aus(code(a,d))&&aus(code(b,d)))conflitos.push({d:iso(d),a,b})});
     [MAN,P.slice(5)].forEach((g,i)=>{const m=posDe(d);const q=g.filter(p=>['M','T'].includes(code(m[p],d))).length;if(g.some(p=>m[p])&&q<4&&!VES[iso(d)])conflitos.push({d:iso(d),turno:i?'tarde':'manhã',q})})}
-  return{P,MAN,GRADE,DIAS,inicio,fim,ops,ativos,tipo,desde,posDe,posOp,code,fer,retorno,conflitos,sabados:map,folgaSab:fd}}
+  return{P,MAN,GRADE,DIAS,inicio,fim,ops,ativos,tipo,desde,posDe,posOp,code,fer,retorno,conflitos,sabados:map,folgaSab:fd,trocasDia:TD}}
 window.Escala={montar,P,MAN,GRADE,DIAS,PARES,iso,parse,add,mon,okD};
 })();
 /* Botões de navegação da coordenação */
