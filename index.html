@@ -183,12 +183,13 @@ function renderMinha(){
   const fixos=[['Entrada',m?'08:00':'12:10',0],['Pausa 1',g[0],10],['Intervalo',g[1],20],['Pausa 2',g[2],10],['Saída',m?'14:20':'18:30',0]];
   const card=f=>{const a=toMin(f[1]);const live=trab&&f[2]&&n>=a&&n<a+f[2];const soon=trab&&f[2]&&a>n&&a-n<=10;
     return`<div class="${live?'live':''}" ${soon?'style="outline:2px solid var(--now)"':''}><span>${f[0]}${live?' · agora':soon?' · em breve':''}</span><b>${f[1]}</b><span>${f[2]?`até ${hm(a+f[2])} · ${f[2]} min`:'&nbsp;'}</span></div>`};
-  const semanas=[];for(let w=0;w<8;w++){const s=add(mon(d0),7*w);const q=E.posOp(o,s)||E.posOp(o,add(s,1));if(q&&iso(add(s,6))>=E.inicio)semanas.push([s,q])}
+  const semanas=[];for(let w=0;w<8;w++){const s=add(mon(d0),7*w);const q=E.posOpBase(o,s);if(q&&iso(add(s,6))>=E.inicio)semanas.push([s,q])}
   const lst=[];for(let i=0;i<56;i++){const x=add(d0,i),c=E.code(o,x);if(!c)continue;const wd=x.getDay();
     if(c==='F'&&wd>=1&&wd<=5)lst.push([x,'Folga (dia útil)']);else if(c==='S'||c==='V')lst.push([x,`${c==='S'?'Trabalha sábado':'Véspera:'} 08h00–12h00 · pausa ${hm(pausaMeio(o,x))} (10 min)`]);else if(c==='FER')lst.push([x,'Feriado']);else if(c==='FE'&&(i===0||E.code(o,add(x,-1))!=='FE'))lst.push([x,'Férias'])}
   const txtHoje=!ch?`A nova escala começa em ${esc(fmtY(parse(E.inicio)))}.`:['M','T'].includes(ch)?`Hoje você trabalha no turno da ${ch==='M'?'manhã':'tarde'}.`:(ch==='S'||ch==='V')?`Hoje é ${ch==='S'?'seu sábado':'véspera'}: 08h00 às 12h00, pausa às ${hm(pausaMeio(o,hoje))} (10 min).`:`Hoje: ${LBL[ch]||ch}.`;
-  box.innerHTML=`<h2>${esc(nm(o))}</h2><p class="sub">${iso(d0)===iso(hoje)?'Esta semana':'Primeira semana'}: ${p} · turno da ${m?'manhã · 08h00 às 14h20':'tarde · 12h10 às 18h30'}</p>
-  <h3>Meus horários (segunda a sexta)</h3><div class="big">${fixos.map(card).join('')}</div><p>${txtHoje}</p>
+  const tr=E.temTroca(o,d0),pb=E.posOpBase(o,d0),tt=q=>isMan(q)?'manhã · 08h00 às 14h20':'tarde · 12h10 às 18h30';
+  box.innerHTML=`<h2>${esc(nm(o))}</h2><p class="sub">${tr?`<b>Hoje (troca do dia): ${p} · turno da ${tt(p)}.</b> No restante da semana: ${pb} · turno da ${tt(pb)}`:`${iso(d0)===iso(hoje)?'Esta semana':'Primeira semana'}: ${p} · turno da ${tt(p)}`}</p>
+  <h3>Meus horários ${tr?'hoje (troca do dia)':'(segunda a sexta)'}</h3><div class="big">${fixos.map(card).join('')}</div><p>${txtHoje}</p>
   ${E.tipo!=='nenhum'?`<h3>Meu turno nas próximas semanas</h3><ul class="days">${semanas.map(([s,q])=>{const gg=X$.GRADE[q];return`<li><b>${esc(fmt(s))}</b><span>${isMan(q)?'Manhã 08h00–14h20':'Tarde 12h10–18h30'} · ${q} · pausas ${gg[0]} e ${gg[2]}, intervalo ${gg[1]}</span></li>`}).join('')}</ul>`:''}
   <h3>Minhas folgas e dias diferentes · próximas 8 semanas</h3><ul class="days">${lst.map(([x,t])=>`<li><b>${esc(fmt(x))}</b><span>${t}</span></li>`).join('')||'<li class="muted" style="display:block">Nenhum dia diferente no período.</li>'}${E.fer.filter(f=>f.op===o).map(f=>`<li><b>Férias</b><span>${esc(fmtY(parse(f.inicio)))} · ${f.dias} dias · retorno ${esc(fmtY(E.retorno(f)))}</span></li>`).join('')}</ul>
   <p class="muted">Todo domingo é folga. Sábado só se trabalha quando aparece na lista. Pausas não podem ser trocadas sem combinar com a coordenação. Vale sempre a versão mais recente desta página.</p>`;

@@ -28,6 +28,8 @@ function montar(cfg){
     (TD[k]||[]).forEach(([a,b])=>{const pa=P.find(p=>m[p]===a),pb=P.find(p=>m[p]===b);if(pa&&pb){m[pa]=b;m[pb]=a}});
     Object.keys(m).forEach(p=>{if(!m[p])delete m[p]});return cachePos[k]=m};
   const posOp=(o,d)=>{const m=posDe(d);return P.find(p=>m[p]===o)||null};
+  const posOpBase=(o,d)=>{const m={...pos0};if(nTrocas(d)%2===1)PARES.forEach(([a,b])=>{const t=m[a];m[a]=m[b];m[b]=t});return P.find(p=>m[p]===o)||null};
+  const temTroca=(o,d)=>(TD[iso(d)]||[]).some(x=>x.includes(o));
   const ff={};Object.entries(cfg.folgaFixa||{}).forEach(([o,d])=>{const i=DIAS.indexOf(String(d).toLowerCase().slice(0,3));if(okO(o)&&i>=0)ff[nP(o)]=i});
   const sup=new Set((cfg.suporte||[]).filter(okO).map(nP));
   const NJ=(cfg.naoJuntos||[]).filter(a=>Array.isArray(a)&&a.length===2&&a.every(okO)).map(a=>a.map(nP));
@@ -61,7 +63,7 @@ function montar(cfg){
   for(let d=parse(inicio);d<=parse(fim);d=add(d,1)){const wd=d.getDay();if(wd===0||wd===6||FER.includes(iso(d)))continue;
     NJ.forEach(([a,b])=>{if(aus(code(a,d))&&aus(code(b,d)))conflitos.push({d:iso(d),a,b})});
     [MAN,P.slice(5)].forEach((g,i)=>{const m=posDe(d);const q=g.filter(p=>['M','T'].includes(code(m[p],d))).length;if(g.some(p=>m[p])&&q<4&&!VES[iso(d)])conflitos.push({d:iso(d),turno:i?'tarde':'manhã',q})})}
-  return{P,MAN,GRADE,DIAS,inicio,fim,ops,ativos,tipo,desde,posDe,posOp,code,fer,retorno,conflitos,sabados:map,folgaSab:fd,trocasDia:TD}}
+  return{P,MAN,GRADE,DIAS,inicio,fim,ops,ativos,tipo,desde,posDe,posOp,code,fer,retorno,conflitos,sabados:map,folgaSab:fd,trocasDia:TD,posOpBase,temTroca}}
 window.Escala={montar,P,MAN,GRADE,DIAS,PARES,iso,parse,add,mon,okD};
 })();
 /* Botões de navegação da coordenação */
